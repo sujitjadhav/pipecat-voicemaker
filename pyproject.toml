@@ -1,0 +1,65 @@
+[project]
+name = "pipecat-voicemaker"
+dynamic = ["version"]
+description = "Voicemaker text-to-speech service for Pipecat"
+readme = "README.md"
+license = "BSD-2-Clause"
+license-files = ["LICENSE"]
+requires-python = ">=3.11"
+authors = [{ name = "Voicemaker" }]
+keywords = ["pipecat", "voicemaker", "tts", "text-to-speech", "voice-ai", "voice-agents"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
+    "Programming Language :: Python :: 3",
+    "Topic :: Multimedia :: Sound/Audio :: Speech",
+]
+dependencies = [
+    "pipecat-ai>=1.18.0,<2",
+    "aiohttp>=3.11",
+]
+
+[project.urls]
+Homepage = "https://voicemaker.in/developers"
+Documentation = "https://developer.voicemaker.in/apidocs"
+
+[dependency-groups]
+dev = [
+    "pytest>=8",
+    "pytest-asyncio>=0.25",
+    "ruff>=0.9",
+]
+example = [
+    "pipecat-ai[deepgram,openai,silero,webrtc,runner]>=1.18.0,<2",
+    "python-dotenv>=1.0",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.version]
+path = "src/pipecat_voicemaker/version.py"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/pipecat_voicemaker"]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "D"]
+ignore = ["D100", "D104", "D105", "D107"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["D"]
+"examples/*" = ["D"]
+
+[tool.ruff.lint.pydocstyle]
+convention = "google"
