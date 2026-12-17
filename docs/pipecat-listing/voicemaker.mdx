@@ -41,27 +41,27 @@ Requires Python 3.11 or later. Last tested with Pipecat 1.18.0 on Python 3.12 an
 
 ## Configuration
 
-| Parameter         | Default                           | Description                                                           |
-| ----------------- | --------------------------------- | --------------------------------------------------------------------- |
-| `api_key`         | `VOICEMAKER_API_KEY`              | Voicemaker API key                                                    |
+| Parameter         | Default                           | Description                                                            |
+| ----------------- | --------------------------------- | ---------------------------------------------------------------------- |
+| `api_key`         | `VOICEMAKER_API_KEY`              | Voicemaker API key                                                     |
 | `aiohttp_session` | `None`                            | Shared HTTP session. Without one, the service opens and closes its own |
-| `base_url`        | `https://developer.voicemaker.in` | API base URL                                                          |
-| `sample_rate`     | Pipeline rate                     | Output sample rate                                                    |
+| `base_url`        | `https://developer.voicemaker.in` | API base URL                                                           |
+| `sample_rate`     | Pipeline rate                     | Output sample rate                                                     |
 
 ### Settings
 
 Pass these as `VoicemakerHttpTTSService.Settings(...)`, or inside a
 `TTSUpdateSettingsFrame(delta=...)` to change them during a call.
 
-| Setting     | Default      | Description                                                                         |
-| ----------- | ------------ | ----------------------------------------------------------------------------------- |
-| `voice`     | `"ai3-Jony"` | Voicemaker `VoiceId`, including voice clone IDs                                     |
-| `language`  | `"en-US"`    | The voice's language code, or `"multi-lang"` for Pro multilingual voices            |
-| `model`     | `None`       | ProPlus engine: `"turbo"`, `"highres"`, `"expressive"` or `"expressive-v2"`         |
-| `speed`     | `0`          | Speaking speed, `-100` to `100`                                                     |
-| `volume`    | `0`          | Volume, `-20` to `20`                                                               |
-| `pitch`     | `0`          | Pitch, `-100` to `100`                                                              |
-| `stability` | `None`       | ProPlus and custom Pro voices, `0` to `100`. `similarity`, `style`, `speaker_boost` too |
+| Setting     | Default      | Description                                                                              |
+| ----------- | ------------ | ---------------------------------------------------------------------------------------- |
+| `voice`     | `"ai3-Jony"` | Voicemaker `VoiceId`, including voice clone IDs                                          |
+| `language`  | `"en-US"`    | The voice's language code, or `"multi-lang"` for Pro multilingual voices                 |
+| `model`     | `None`       | ProPlus engine: `"turbo"`, `"highres"`, `"expressive"` or `"expressive-v2"`              |
+| `speed`     | `0`          | Speaking speed, `-100` to `100`                                                          |
+| `volume`    | `0`          | Volume, `-20` to `20`                                                                    |
+| `pitch`     | `0`          | Pitch, `-100` to `100`                                                                   |
+| `stability` | `None`       | ProPlus and custom Pro voices, `0` to `100`. Also `similarity`, `style`, `speaker_boost` |
 
 `engine`, `effect`, `master_settings`, `accent_code` and `normalization` are also available; see the
 [README](https://github.com/sujitjadhav/pipecat-voicemaker#settings).
@@ -107,5 +107,8 @@ example bot and the changelog.
 
 ## Demo
 
-[Watch the demo](DEMO-VIDEO-URL): a Pipecat voice bot speaking with a Voicemaker voice, and stopping
-when the user interrupts it.
+[Watch the demo](https://github.com/sujitjadhav/pipecat-voicemaker/releases/download/v0.1.0/pipecat-voicemaker-demo.mp4)
+in the package's repository. It shows a caller interrupting the bot, then two more turns, with the
+measured time to first audio for each reply. All speech is real Voicemaker audio generated through
+`VoicemakerHttpTTSService`; the caller is a Voicemaker voice, the replies are scripted, and the
+turn timing and interruption are put together from those recordings.
