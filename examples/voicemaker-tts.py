@@ -62,8 +62,8 @@ async def run_bot(transport: BaseTransport, runner_args: RunnerArguments):
             settings=VoicemakerHttpTTSService.Settings(
                 # Any Voicemaker VoiceId, including your voice clones. ProPlus
                 # Turbo, FlashX and AI3 voices start speaking fastest.
+                # It finds the language from the text; set language="fr-FR" to choose it.
                 voice="proplus-Richard",
-                language="en-US",
                 model="turbo",
             ),
         )

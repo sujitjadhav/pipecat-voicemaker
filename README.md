@@ -43,7 +43,6 @@ async with aiohttp.ClientSession() as session:
         aiohttp_session=session,
         settings=VoicemakerHttpTTSService.Settings(
             voice="proplus-Richard",
-            language="en-US",
             model="turbo",
         ),
     )
@@ -83,26 +82,46 @@ requests 24 kHz and Pipecat resamples it.
 Pass these as `VoicemakerHttpTTSService.Settings(...)`. Change them during a call with a
 `TTSUpdateSettingsFrame`, for example to switch voices.
 
-| Setting           | Default         | Description                                                                                     |
-| ----------------- | --------------- | ----------------------------------------------------------------------------------------------- |
-| `voice`           | `"ai3-Jony"`    | Voicemaker `VoiceId`, including voice clone IDs.                                                |
-| `language`        | `"en-US"`       | The voice's language code, or `"multi-lang"` for Pro multilingual voices. Accepts `Language`.   |
-| `model`           | `None`          | ProPlus engine: `"turbo"`, `"highres"`, `"expressive"` or `"expressive-v2"`. Ignored otherwise. |
-| `engine`          | `"neural"`      | `"neural"` or `"standard"`.                                                                     |
-| `effect`          | `"default"`     | Voice effect. Availability depends on the voice.                                                |
-| `master_settings` | `"advanced_v1"` | `"advanced_v1"` or `"advanced_v2"`.                                                             |
-| `speed`           | `0`             | Speaking speed, `-100` to `100`.                                                                |
-| `volume`          | `0`             | Volume, `-20` to `20`.                                                                          |
-| `pitch`           | `0`             | Pitch, `-100` to `100`.                                                                         |
-| `accent_code`     | `None`          | Accent or language override, such as `"fr-FR"` or `"auto"`.                                     |
-| `stability`       | `None`          | ProPlus and custom Pro voices, `0` to `100`.                                                    |
-| `similarity`      | `None`          | ProPlus and custom Pro voices, `0` to `100`.                                                    |
-| `style`           | `None`          | ProPlus voices.                                                                                 |
-| `speaker_boost`   | `None`          | ProPlus voices.                                                                                 |
-| `normalization`   | `None`          | Normalize numbers, dates and similar text before synthesis.                                     |
+| Setting           | Default         | Description                                                                                      |
+| ----------------- | --------------- | ------------------------------------------------------------------------------------------------ |
+| `voice`           | `"ai3-Jony"`    | Voicemaker `VoiceId`, including voice clone IDs.                                                 |
+| `language`        | `None`          | The language the voice speaks, such as `"fr-FR"`. See [Language](#language). Accepts `Language`. |
+| `model`           | `None`          | The model of voices that have several. See [Models](#models).                                    |
+| `engine`          | `"neural"`      | `"neural"` or `"standard"`.                                                                      |
+| `effect`          | `"default"`     | Voice effect. Availability depends on the voice.                                                 |
+| `master_settings` | `"advanced_v1"` | `"advanced_v1"` or `"advanced_v2"`.                                                              |
+| `speed`           | `0`             | Speaking speed, `-100` to `100`.                                                                 |
+| `volume`          | `0`             | Volume, `-20` to `20`.                                                                           |
+| `pitch`           | `0`             | Pitch, `-100` to `100`.                                                                          |
+| `accent_code`     | `None`          | The older name of `language`, sent as it is. Wins over `language`.                               |
+| `stability`       | `None`          | ProPlus and custom Pro voices, `0` to `100`.                                                     |
+| `similarity`      | `None`          | ProPlus and custom Pro voices, `0` to `100`.                                                     |
+| `style`           | `None`          | ProPlus voices.                                                                                  |
+| `speaker_boost`   | `None`          | ProPlus voices.                                                                                  |
+| `normalization`   | `None`          | Normalize numbers, dates and similar text before synthesis.                                      |
 
 Constructor arguments that are not settings: `api_key` (falls back to `VOICEMAKER_API_KEY`),
 `aiohttp_session`, `base_url` and `sample_rate`.
+
+### Language
+
+Leave `language` out and ProPlus, FlashX, Aura and the Pro2 `dynamic` models find the language from
+the text. Pro2 `static` speaks US English.
+
+Set it to choose the language, for example `language="fr-FR"` or `language=Language.FR_FR`. It works
+with AI1, Pro1, Pro2, ProPlus, FlashX and Aura voices. Other voices always speak their own language.
+
+### Models
+
+| Voices  | `model`                                                                |
+| ------- | ---------------------------------------------------------------------- |
+| ProPlus | `"highres"` (default), `"turbo"`, `"expressive"` or `"expressive-v2"`  |
+| Pro2    | `"static"` (default), `"dynamic"` or `"dynamic-v2"`                    |
+| Aura    | `"aura-flash"` (default) or `"aura-prime"`                             |
+| AI1     | `"neural"` (default) or, for voices that list it, `"generative"`       |
+
+Other voices have one model and don't need this setting. When you switch to a voice of another type
+during a call, set its `model` too, or its default is used.
 
 ## Example
 
@@ -126,7 +145,7 @@ Voicemaker plan.
 
 ## Compatibility
 
-Tested with Pipecat 1.18.0 on Python 3.12 and 3.14.
+Tested with Pipecat 1.18.0 and 1.19.0 on Python 3.12.
 
 ## Development
 

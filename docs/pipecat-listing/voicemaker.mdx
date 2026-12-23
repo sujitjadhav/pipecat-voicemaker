@@ -56,8 +56,8 @@ Pass these as `VoicemakerHttpTTSService.Settings(...)`, or inside a
 | Setting     | Default      | Description                                                                              |
 | ----------- | ------------ | ---------------------------------------------------------------------------------------- |
 | `voice`     | `"ai3-Jony"` | Voicemaker `VoiceId`, including voice clone IDs                                          |
-| `language`  | `"en-US"`    | The voice's language code, or `"multi-lang"` for Pro multilingual voices                 |
-| `model`     | `None`       | ProPlus engine: `"turbo"`, `"highres"`, `"expressive"` or `"expressive-v2"`              |
+| `language`  | `None`       | The language the voice speaks, such as `"fr-FR"`. Without it, most Pro voices find it from the text |
+| `model`     | `None`       | The model of voices that have several, such as `"turbo"` for ProPlus. See the README for all models |
 | `speed`     | `0`          | Speaking speed, `-100` to `100`                                                          |
 | `volume`    | `0`          | Volume, `-20` to `20`                                                                    |
 | `pitch`     | `0`          | Pitch, `-100` to `100`                                                                   |
@@ -80,7 +80,6 @@ async with aiohttp.ClientSession() as session:
         aiohttp_session=session,
         settings=VoicemakerHttpTTSService.Settings(
             voice="proplus-Richard",
-            language="en-US",
             model="turbo",
         ),
     )
