@@ -81,7 +81,7 @@ async def test_streams_pcm_and_sends_the_request(fake):
     assert body["SampleRate"] == "24000"
     assert body["ResponseType"] == "stream"
     assert body["MasterSpeed"] == "0"
-    assert "ProEngine" not in body and "Stability" not in body
+    assert not {"ProEngine", "AccentCode", "Stability"} & body.keys()
     assert fake.headers[0]["Authorization"] == f"Bearer {API_KEY}"
     assert fake.headers[0]["User-Agent"].startswith("pipecat-voicemaker/")
 
@@ -119,7 +119,7 @@ async def test_settings_at_construction(fake):
 
     body = fake.requests[0]
     assert body["VoiceId"] == "proplus-Richard"
-    assert body["LanguageCode"] == "en-GB"
+    assert body["AccentCode"] == "en-GB"
     assert body["ProEngine"] == "turbo"
     assert body["Stability"] == 40
     assert body["MasterSpeed"] == "10"
@@ -133,14 +133,88 @@ async def test_settings_update_at_runtime(fake):
             SleepFrame(0.3),
             TTSUpdateSettingsFrame(
                 delta=VoicemakerHttpTTSService.Settings(
-                    voice="pro1-Catherine", language="multi-lang"
+                    voice="pro1-Catherine", language=Language.ES_ES
                 )
             ),
             TTSSpeakFrame("Second."),
         ],
     )
     assert [r["VoiceId"] for r in fake.requests] == ["ai3-Jony", "pro1-Catherine"]
-    assert fake.requests[1]["LanguageCode"] == "multi-lang"
+    assert [r.get("AccentCode") for r in fake.requests] == [None, "es-ES"]
+
+
+def payload(**settings) -> dict:
+    tts = VoicemakerHttpTTSService(
+        api_key=API_KEY, settings=VoicemakerHttpTTSService.Settings(**settings)
+    )
+    return tts._build_payload("Hi")
+
+
+@pytest.mark.parametrize(
+    ("voice", "language", "sent"),
+    [
+        ("proplus-Richard", None, None),
+        ("proplus-Richard", "fr-FR", "fr-FR"),
+        ("proplus-Richard", Language.FR, "fr"),
+        # Not languages to speak: the voice's default is used
+        ("proplus-Richard", "multi-lang", None),
+        ("pro2-Avery", "auto", None),
+        # Pro2 voices need a region
+        ("pro2-Avery", Language.FR, "fr-FR"),
+        ("pro2-Avery", Language.FR_CA, "fr-CA"),
+        ("pro2-Avery", Language.ZH_CN, "cmn-CN"),
+    ],
+)
+def test_language_is_the_spoken_language(voice, language, sent):
+    body = payload(voice=voice, language=language)
+    assert body.get("AccentCode") == sent
+    # The API requires it
+    assert body["LanguageCode"] == (sent or "en-US")
+
+
+@pytest.mark.parametrize(("model", "sent"), [(None, "ar-XA"), ("dynamic", "ar-001")])
+def test_pro2_region_depends_on_the_model(model, sent):
+    assert payload(voice="pro2-Avery", language=Language.AR, model=model)["AccentCode"] == sent
+
+
+def test_accent_code_wins_over_language():
+    body = payload(voice="pro2-Avery", language="en-US", accent_code="de-DE")
+    assert body["AccentCode"] == "de-DE"
+
+
+async def update(tts, **settings) -> dict:
+    await tts._update_settings(VoicemakerHttpTTSService.Settings(**settings))
+    return tts._build_payload("Hi")
+
+
+async def test_language_can_be_cleared():
+    tts = VoicemakerHttpTTSService(
+        api_key=API_KEY,
+        settings=VoicemakerHttpTTSService.Settings(voice="proplus-Richard", language="fr-FR"),
+    )
+    assert (await update(tts, speed=5))["AccentCode"] == "fr-FR"
+    assert "AccentCode" not in await update(tts, language=None)
+
+
+async def test_model_is_for_the_voice_type_it_was_chosen_for():
+    tts = VoicemakerHttpTTSService(
+        api_key=API_KEY,
+        settings=VoicemakerHttpTTSService.Settings(voice="pro2-Avery", model="dynamic"),
+    )
+    assert (await update(tts, voice="pro2-Charlotte"))["ProEngine"] == "dynamic"
+    assert "ProEngine" not in await update(tts, voice="ai3-Jony")
+    assert (await update(tts, voice="pro2-Avery"))["ProEngine"] == "dynamic"
+    body = await update(tts, voice="aura-Edward", model="aura-prime")
+    assert body["ProEngine"] == "aura-prime"
+    assert "ProEngine" not in await update(tts, model=None)
+
+
+async def test_proplus_model_is_kept_for_the_next_proplus_voice():
+    # Without it, the API would use highres, which costs more than turbo
+    tts = VoicemakerHttpTTSService(
+        api_key=API_KEY, settings=VoicemakerHttpTTSService.Settings(voice="ai3-Jony", model="turbo")
+    )
+    assert (await update(tts, voice="proplus-Richard"))["ProEngine"] == "turbo"
 
 
 @pytest.mark.parametrize(
